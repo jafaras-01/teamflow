@@ -12,11 +12,13 @@ export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(helmet());
-  const origins = (process.env.CORS_ORIGIN || 'http://localhost:5173').split(',').map((s) => s.trim());
+  const rawOrigin = process.env.CORS_ORIGIN || 'http://localhost:5173';
+  const origins = rawOrigin === '*' ? '*' : rawOrigin.split(',').map((s) => s.trim());
   app.use(cors({ origin: origins }));
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/health', (_req, res) => res.json({ ok: true }));
+  app.get('/api/v1/health', (_req, res) => res.json({ ok: true }));
   app.use('/api/v1/auth', auth);
   app.use('/api/v1', workspaces);
   app.use('/api/v1', projects);
