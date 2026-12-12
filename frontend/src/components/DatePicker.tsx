@@ -15,6 +15,7 @@ export function DatePicker({ value, onChange, disabled, placeholder = 'Pilih tan
   const now = new Date();
   const init = value ? parse(value) : { y: now.getFullYear(), m: now.getMonth(), d: now.getDate() };
   const [open, setOpen] = useState(false);
+  const [alignRight, setAlignRight] = useState(false);
   const [view, setView] = useState({ y: init.y, m: init.m });
   const ref = useRef<HTMLDivElement>(null);
 
@@ -41,13 +42,21 @@ export function DatePicker({ value, onChange, disabled, placeholder = 'Pilih tan
   return (
     <div ref={ref} className="relative">
       <button type="button" disabled={disabled} aria-haspopup="dialog" aria-expanded={open}
-        onClick={(e) => { e.preventDefault(); if (value) { const p = parse(value); setView({ y: p.y, m: p.m }); } setOpen(!open); }}
+        onClick={(e) => {
+          e.preventDefault();
+          if (value) { const p = parse(value); setView({ y: p.y, m: p.m }); }
+          if (!open && ref.current) {
+            const rect = ref.current.getBoundingClientRect();
+            setAlignRight(rect.left + 296 > window.innerWidth);
+          }
+          setOpen(!open);
+        }}
         className="flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2.5 text-left text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-slate-50">
         <span className={label ? '' : 'text-slate-400'}>{label || placeholder}</span>
         <CalendarDays className="size-4 shrink-0 text-muted" />
       </button>
       {open && (
-        <div role="dialog" aria-label="Pilih tanggal" onClick={(e) => e.preventDefault()} className="absolute left-0 z-50 mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-white p-3 shadow-xl">
+        <div role="dialog" aria-label="Pilih tanggal" onClick={(e) => e.preventDefault()} className={clsx('absolute z-50 mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-white p-3 shadow-xl', alignRight ? 'right-0' : 'left-0')}>
           <div className="mb-2 flex items-center justify-between">
             <button type="button" aria-label="Bulan sebelumnya" onClick={() => shift(-1)} className="rounded p-1.5 hover:bg-slate-100"><ChevronLeft className="size-4" /></button>
             <span className="text-sm font-semibold">{MONTHS[view.m]} {view.y}</span>
